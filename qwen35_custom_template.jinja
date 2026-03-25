@@ -59,15 +59,17 @@
     {%- endif %}
     {{- '<|im_end|>\n' }}
 {%- else %}
-    {%- set last_system = None %}
+    {%- set system_parts = [] %}
     {%- for msg in messages %}
         {%- if msg.role == "system" %}
-            {%- set last_system = msg %}
+            {%- set part = render_content(msg.content, false, true)|trim %}
+            {%- if part %}
+                {%- set _ = system_parts.append(part) %}
+            {%- endif %}
         {%- endif %}
     {%- endfor %}
-    {%- if last_system %}
-        {%- set content = render_content(last_system.content, false, true)|trim %}
-        {{- '<|im_start|>system\n' + content + '<|im_end|>\n' }}
+    {%- if system_parts %}
+        {{- '<|im_start|>system\n' + system_parts | join('\n\n') + '<|im_end|>\n' }}
     {%- endif %}
 {%- endif %}
 {%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}
